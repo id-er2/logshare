@@ -311,8 +311,13 @@ def main(argv=None):
             return 2
 
     if args.file and args.file != "-":
-        with open(args.file, "r", encoding="utf-8", errors="replace") as fh:
-            text = fh.read()
+        try:
+            with open(args.file, "r", encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError as exc:
+            print("logshare: cannot read %s: %s"
+                  % (args.file, exc.strerror or exc), file=sys.stderr)
+            return 2
     else:
         text = sys.stdin.read()
 
@@ -347,8 +352,13 @@ def main(argv=None):
         return 0
 
     if args.output:
-        with open(args.output, "w", encoding="utf-8") as fh:
-            fh.write(redacted)
+        try:
+            with open(args.output, "w", encoding="utf-8") as fh:
+                fh.write(redacted)
+        except OSError as exc:
+            print("logshare: cannot write %s: %s"
+                  % (args.output, exc.strerror or exc), file=sys.stderr)
+            return 2
         print_report(redactor.report(), sys.stderr)
     else:
         sys.stdout.write(redacted)
