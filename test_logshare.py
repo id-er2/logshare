@@ -197,6 +197,40 @@ class CliTests(unittest.TestCase):
         # as plain text the token keyword rule still masks the value
         self.assertIn('"token": "[CREDENTIAL_1]"', out)
 
+    def test_missing_input_file_is_a_clean_error(self):
+        code, out, err = self.run_cli(["/nonexistent/logshare-missing.log"])
+        self.assertEqual(code, 2)
+        self.assertIn("cannot read", err)
+        self.assertIn("/nonexistent/logshare-missing.log", err)
+        self.assertNotIn("Traceback", err)
+
+    def test_output_path_is_a_directory(self):
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "app.log")
+            with open(src, "w", encoding="utf-8") as fh:
+                fh.write("user a@example.org\n")
+            code, out, err = self.run_cli([src, "-o", tmp])
+            self.assertEqual(code, 2)
+            self.assertIn("cannot write", err)
+            self.assertNotIn("Traceback", err)
+
+    def test_output_parent_directory_is_missing(self):
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "app.log")
+            with open(src, "w", encoding="utf-8") as fh:
+                fh.write("user a@example.org\n")
+            target = os.path.join(tmp, "no-such-dir", "out.log")
+            code, out, err = self.run_cli([src, "-o", target])
+            self.assertEqual(code, 2)
+            self.assertIn("cannot write", err)
+            self.assertNotIn("Traceback", err)
+
     def test_output_refuses_to_overwrite_input(self):
         import os
         import tempfile
