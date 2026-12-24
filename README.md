@@ -14,6 +14,19 @@ redacted output you ask for with `-o`.
 > record, screenshot or share its output. To share a log, use the normal
 > output, `-o`, or `--report`.
 
+## See it before you run it
+
+A static demo on my site runs three synthetic logs through this build and
+shows the before and after side by side, with a download of the cleaned
+sample:
+
+https://mahmood-abdulqhar.pages.dev/logshare-demo
+
+The page takes no input, uploads nothing and has no backend: the three
+samples are fixed, and what it shows is the output this tool printed. It
+also lists what the tool did *not* catch, so the demo does not promise
+more than the rules do.
+
 ## Requirements
 
 Python 3, standard library only. There is nothing to install: if
